@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(ShipCacheAdvisor LANGUAGES CXX)
+
+find_package(LLVM REQUIRED CONFIG)
+message(STATUS "Using LLVM ${LLVM_PACKAGE_VERSION} from ${LLVM_DIR}")
+add_executable(ship-cache-advisor src/main.cpp src/dwarf_reader.cpp src/layout.cpp src/report.cpp)
+target_compile_features(ship-cache-advisor PRIVATE cxx_std_20)
+target_include_directories(ship-cache-advisor SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
+llvm_map_components_to_libnames(llvm_libs DebugInfoDWARF Object Support)
+target_link_libraries(ship-cache-advisor PRIVATE ${llvm_libs})
+if(NOT LLVM_ENABLE_RTTI)
+    target_compile_options(ship-cache-advisor PRIVATE -fno-rtti)
+endif()
